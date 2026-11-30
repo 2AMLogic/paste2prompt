@@ -24,8 +24,8 @@ tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "
 # tiny-skia fills (MIT OR Apache-2.0), and unicode-linebreak finds the line
 # break opportunities (Apache-2.0). harfrust and read-fonts must move
 # together: each harfrust release requires one read-fonts minor.
-harfrust = { version = "0.15.0", default-features = false, features = ["std"] }
-read-fonts = { version = "0.46.0", default-features = false, features = ["std"] }
+harfrust = { version = "0.16.2", default-features = false, features = ["std"] }
+read-fonts = { version = "0.47.0", default-features = false, features = ["std"] }
 unicode-linebreak = "0.1.5"
 # Plain PNG encode of the export; no text chunks (MIT OR Apache-2.0).
 png = "0.18.1"
