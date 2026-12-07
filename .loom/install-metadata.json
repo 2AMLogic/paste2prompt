@@ -1,6 +1,6 @@
 {
-  "loom_version": "0.20.95",
-  "loom_commit": "e28b3fad8de0844f39df0ec15ce85dfb8162da5a",
+  "loom_version": "0.20.101",
+  "loom_commit": "bf15e773dfe2bb5d177b7d55343d46e744e0dedd",
   "install_date": "2026-10-12",
   "loom_source_remote": "https://github.com/2AMLogic/loom.git",
   "installed_files": [
@@ -822,8 +822,12 @@
     ".loom/scripts/tests/fixtures/champion-workflows/cases.tsv",
     ".loom/scripts/tests/test-champion-ci-workflow-blast.sh",
     ".loom/scripts/tests/test-champion-merge-risk-self-release.sh",
-    ".loom/scripts/tests/test-resync-migrate-project-owned.sh"
+    ".loom/scripts/tests/test-resync-migrate-project-owned.sh",
+    ".loom/scripts/lib/install-metadata-json.sh",
+    ".loom/scripts/tests/lib/macos-readlink.sh",
+    ".loom/scripts/tests/test-verify-install-newline-paths.sh",
+    ".agents/skills/loom-cargo-target-isolation/SKILL.md"
   ],
-  "last_resync": "2026-12-06",
-  "requires_daemon": "0.20.92"
+  "last_resync": "2026-12-07",
+  "requires_daemon": "0.20.99"
 }
