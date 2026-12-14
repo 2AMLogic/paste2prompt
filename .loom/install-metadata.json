@@ -1,6 +1,6 @@
 {
-  "loom_version": "0.20.125",
-  "loom_commit": "e38c4c71b9d5fa344e9d310e9511529ffc6b6e7c",
+  "loom_version": "0.20.136",
+  "loom_commit": "2b5bb2fbbf08de46a5bff323c0b68d99c3175e4f",
   "install_date": "2026-10-12",
   "loom_source_remote": "https://github.com/2AMLogic/loom.git",
   "installed_files": [
@@ -1034,8 +1034,10 @@
     ".loom/scripts/tests/test-spawn-sandbox-fallback.sh",
     ".loom/scripts/tests/test-spawn-sandbox.sh",
     ".loom/hooks/roll-pause.sh",
-    ".loom/scripts/tests/test-judge-spec-reconcile.sh"
+    ".loom/scripts/tests/test-judge-spec-reconcile.sh",
+    ".claude/commands/loom/orphan-stack-replacement.md",
+    ".loom/roles/orphan-stack-replacement.md"
   ],
-  "last_resync": "2026-12-11",
+  "last_resync": "2026-12-14",
   "requires_daemon": "0.20.123"
 }
