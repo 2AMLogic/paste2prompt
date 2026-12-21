@@ -2,12 +2,18 @@
 
 paste2prompt turns a pasted image plus marked regions and ordered edits into
 one self-describing PNG that any multimodal LLM chat can read, entirely in the
-browser.
+browser: no server, and the image never leaves the machine (`CLAUDE.md`
+rule 1). The standalone app at paste2prompt.com does this today. The work
+still open is the embeddable overlay for host web apps (epic #86): its last
+unbuilt phase prints each picked element's identity in the caption, and only
+if a with/without comparison across models shows that it helps a model find
+the right component (#119, `CLAUDE.md` rule 4).
 
-Status as of 2026-11-13, `main` @ `d0bbb70`.
-
-Design: [`SPEC.md`](SPEC.md) (standalone app) and [`EMBED.md`](EMBED.md) (overlay
-for host web apps).
+Status as of 2026-12-21, `main` @ `15466c0`. This file orders the work. The
+design of record is [`SPEC.md`](SPEC.md) (standalone app) and
+[`EMBED.md`](EMBED.md) (overlay for host web apps); the standing rules are in
+[`CLAUDE.md`](../CLAUDE.md); the evidence is the code, tests and issues linked
+below.
 
 ## Where it stands
 
@@ -32,6 +38,9 @@ for host web apps).
 - The privacy guard (`scripts/privacy_check.py`, tests in
   `scripts/test_privacy_check.py`) runs on the built `dist/` in CI and in the
   deploy build; a failing guard uploads nothing (README §Deploy).
+- `SPEC.md` matches the code again: the current text stack, document format
+  version 3 (`FORMAT_VERSION` in `crates/core/src/document.rs`) and Workers
+  static assets (#130, PR #134).
 
 **Embed (epic #86): phases 1, 2, 4 and 5 built; phase 3 not started.**
 
@@ -45,36 +54,24 @@ for host web apps).
 | 5. React wrapper and release | wrapper built; release to GitHub Packages only | PRs #88, #90, #100; both packages at 0.2.0 |
 | 6. Dogfooding | not tracked in this repo | `EMBED.md` §Phases item 6 |
 
-Hardening since: #95, #96, #97 (fixes), #98 and #115 (packages built and tested
-on pull requests), #124 (a test fails the build on network code in the embed's
-own sources, `packages/element/test/no-network.test.ts`).
+All three Now items of the 2026-11-13 roadmap landed: the `SPEC.md` update
+(#130), the opt-in `hotkey` attribute (#131, PR #135, and #136 for inputs
+inside a host's shadow DOM; `packages/element/src/hotkey.ts`), and the measured
+wasm size printed by the build and quoted in `EMBED.md` §Architecture (#132,
+PR #133). Earlier hardening: #95, #96, #97 (fixes), #98 and #115 (packages
+built and tested on pull requests), #124 (a test fails the build on network
+code in the embed's own sources, `packages/element/test/no-network.test.ts`).
+
+Every merge since 2026-11-15 has been a dependency bump or a tooling resync;
+no feature or format work has landed since PR #137.
 
 ## Now
 
-Each item can start today and fits one pull request. All three are filed as
-`loom:triage` issues, in the order below: #130, #131, #132.
-
-1. **Bring `SPEC.md` in line with the code.** Three statements are stale:
-   §Architecture says text uses `cosmic-text` (removed in #43); §Operations
-   says the JSON document format is version 2 (`FORMAT_VERSION` is 3 in
-   `crates/core/src/document.rs`, which added element identity); §Architecture
-   names "Cloudflare Pages / Workers assets" where `wrangler.jsonc` and the
-   README settle on Workers static assets.
-   Done when: `SPEC.md` names the current text stack, describes format
-   version 3 and which older versions still load, and names the hosting the
-   repo uses; no code changes.
-2. **Launcher hotkey for the embed.** `EMBED.md` §Flow lists a hotkey as
-   "Not built"; today the overlay opens from the launcher button or `open()`.
-   Done when: `<paste2prompt-overlay>` takes an opt-in `hotkey` attribute (no
-   default binding), the React wrapper passes it through, the key parsing is a
-   pure function with `node:test` cases, both package READMEs document it, and
-   `EMBED.md` §Flow says it is built.
-3. **Measure the embed's wasm size instead of quoting it.** `EMBED.md` and
-   `packages/element/README.md` give "about 580 KB gzip" and `EMBED.md` says to
-   re-measure before quoting.
-   Done when: `packages/element/build-wasm.mjs` prints the raw and gzip byte
-   counts of the wasm it produces, and both documents carry the measured
-   figure with the command that produced it.
+Nothing is filed that an agent can build today. The open issues are #86 (the
+epic), #119 and #148, and the last two are with the operator (see Blocked).
+The next buildable work comes from one of two places: #119's evidence stage
+being run by a person, or a proposal drawn from Later that answers its
+question first.
 
 ## Next
 
@@ -104,6 +101,9 @@ Direction from the design documents, each with the question to answer first.
   "Not built"). Question: is the fiber lookup stable enough across React
   versions and available outside dev builds, and does it need a new document
   format version?
+- **`usePaste2Prompt()` hook and a public `capture()`** in the React wrapper
+  (`EMBED.md` §Architecture, "Not built"). Question: which host needs them
+  that `open()` and `close(force?)` on the ref do not serve?
 - **Reopening exports** (`SPEC.md` §Out of scope: the edit list as JSON in a
   PNG `iTXt` chunk). Question: is Download-only round-tripping worth it when
   clipboard copies can strip the chunk?
@@ -115,16 +115,22 @@ Direction from the design documents, each with the question to answer first.
   dashboard captures with picks and access to two or three current models,
   and the fleet host has neither. The issue carries `loom:operator`. Until the
   PNGs, prompts, answers and scored table are committed under
-  `docs/examples/embed/`, phase 3 cannot move.
-- **#1 (bootstrap).** One box is open, "Fleet admission", marked as pending an
-  operator decision; the Curator routed it to the operator on 2026-11-04.
-  Nothing in it is buildable.
+  `docs/examples/embed/`, phase 3 cannot move. `docs/examples/` holds only
+  export samples today.
+- **#148, grouping the font crates in Dependabot.** `harfrust` and
+  `read-fonts` must move together (`crates/core/Cargo.toml`), and Dependabot
+  keeps filing them apart. `.github/dependabot.yml` is rendered from a policy
+  kept outside this repo, so no file here can be edited to fix it; the issue
+  carries `loom:operator`.
 - **Release to public npm.** Not built, and the license ruling on #86 says it
   does not decide whether to publish there (`EMBED.md` §Phases item 5). Needs
   an operator decision before any work.
+- **Commercial license terms.** Commercial use is by separate license, and the
+  terms come from the operator once counsel approves them (`CLAUDE.md`
+  rule 3). Nothing to build here.
 
-No open issue is dispatchable today: #119 and #1 are with the operator and #86
-is the epic. The three Now items above are the dispatchable work once filed.
+Resolved since the last roadmap: #1 (bootstrap) closed on 2026-12-21 with its
+last box, fleet admission, done.
 
 ## Not planned
 
@@ -134,3 +140,23 @@ From `SPEC.md` §Out of scope and `EMBED.md` §What it is not:
   the embed itself (rule 1); an upload belongs to the host's `onSubmit` code.
 - An agent bridge that lets agents drive the live page.
 - Browser extensions, a desktop build, or multiple images per session.
+- Persisting sessions across reloads, beyond the per-viewer draft of the
+  instruction text.
+
+## Open direction questions
+
+The repository does not answer these, so they are undecided:
+
+1. Who runs #119's evidence stage (5 to 10 dashboard captures sent to two or
+   three current models), and if nobody will, should phase 3 be closed with a
+   note in `EMBED.md` instead of staying open?
+2. Once #119 resolves, is the embed epic #86 finished, or does it stay open
+   for the "Not built" items in `EMBED.md` (cropped element capture,
+   `getDisplayMedia`, React component name, the `usePaste2Prompt()` hook)?
+3. Which Later item, if any, should an Architect propose first? The design
+   documents list them without an order.
+4. Will the embed packages be published to public npm under PolyForm
+   Noncommercial, or stay on GitHub Packages only?
+5. The README still says "Status: early". What has to be true for the
+   standalone app to drop that label, and is any standalone work wanted
+   beyond the v1 flow that is built?
