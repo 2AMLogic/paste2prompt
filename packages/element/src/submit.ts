@@ -10,7 +10,11 @@ export interface SubmitPayload {
   caption: string;
   /** The document (edits, picked elements included), parsed from the core's JSON. */
   document: unknown;
-  /** The captured page's address (no query string). */
+  /**
+   * The captured page's address: origin, path and, only when it is a route
+   * (`#/…`), the hash, cut at its own `?` or `&`. No query string, and no
+   * other hash: an OAuth redirect can put a credential there.
+   */
   page: string;
 }
 
@@ -32,6 +36,24 @@ export function submitEnabled(notice: string | null | undefined, handler: unknow
   return typeof handler === "function" && !!notice?.trim();
 }
 
+/**
+ * The page address with its hash made safe to hand on. An OAuth-style hash
+ * (`#access_token=…`, `#code=…&state=…`) is a credential, so the hash is
+ * kept only when it starts `#/` (a router path), cut at the first `?` or
+ * `&` because `#/cb?access_token=…` is still a leak. One rule, not a list
+ * of token names that could never be complete. It mirrors `clean_page` in
+ * `crates/embed/src/issue.rs`, which guards the Open issue URL; this one
+ * guards what the host's callback receives.
+ */
+function cleanPage(page: string): string {
+  const i = page.indexOf("#");
+  if (i === -1) return page;
+  const base = page.slice(0, i);
+  const hash = page.slice(i + 1);
+  if (!hash.startsWith("/")) return base;
+  return `${base}#${hash.split(/[?&]/, 1)[0]}`;
+}
+
 /** Builds the payload from the editor. Throws if the document isn't JSON. */
 export async function buildSubmitPayload(source: SubmitSource, page: string): Promise<SubmitPayload> {
   const png = await source.renderPng();
@@ -40,7 +62,7 @@ export async function buildSubmitPayload(source: SubmitSource, page: string): Pr
     png,
     caption: source.caption(),
     document: json ? JSON.parse(json) : null,
-    page,
+    page: cleanPage(page),
   };
 }
 
