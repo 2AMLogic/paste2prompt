@@ -27,6 +27,35 @@ test("the payload has exactly png, caption, document and page", async () => {
   assert.equal(payload.page, "https://x.test/a#/r");
 });
 
+test("a credential in the hash never reaches the payload", async () => {
+  // The same hashes as `credential_hashes_never_reach_the_url` in
+  // `crates/embed/src/issue.rs`.
+  for (const hash of ["#access_token=SECRET", "#id_token=SECRET", "#code=SECRET&state=s", "#", "#state"]) {
+    const payload = await buildSubmitPayload(source(), `https://x.test/cb${hash}`);
+    assert.equal(payload.page, "https://x.test/cb", hash);
+    assert.ok(!JSON.stringify(payload).includes("SECRET"), hash);
+  }
+});
+
+test("a route hash is kept up to its own query", async () => {
+  const kept = [
+    ["https://x.test/a#/runs/7?token=SECRET", "https://x.test/a#/runs/7"],
+    ["https://x.test/a#/runs/7&code=SECRET", "https://x.test/a#/runs/7"],
+    ["https://x.test/#/", "https://x.test/#/"],
+  ];
+  for (const [page, expected] of kept) {
+    const payload = await buildSubmitPayload(source(), page);
+    assert.equal(payload.page, expected, page);
+    assert.ok(!JSON.stringify(payload).includes("SECRET"), page);
+  }
+});
+
+test("an address with no hash, or a plain route hash, is unchanged", async () => {
+  for (const page of ["https://x.test/a", "https://x.test/a#/runs/7", ""]) {
+    assert.equal((await buildSubmitPayload(source(), page)).page, page, page);
+  }
+});
+
 test("runSubmit calls the handler once per click, and only then", async () => {
   let calls = 0;
   // Building the handler's inputs alone must not call it.

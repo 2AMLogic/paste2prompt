@@ -238,9 +238,10 @@ export class Paste2PromptOverlay extends Base {
       }
       this.#launcher.setAttribute("aria-busy", "true");
       // The page address without the query string, which often carries
-      // tokens. The hash stays, since hash-routed apps keep the route there;
-      // the Open issue URL drops it unless it is a `#/…` route, because an
-      // OAuth redirect puts credentials in the hash.
+      // tokens. The hash stays here, since hash-routed apps keep the route
+      // there; before it leaves the page (the Open issue URL, the Submit
+      // payload) it is dropped unless it is a `#/…` route, because an OAuth
+      // redirect puts credentials in the hash.
       this.#pageAddress = `${location.origin}${location.pathname}${location.hash}`;
       this.#title.textContent = `Annotating ${location.host}${location.pathname}${location.hash}`;
       // The panel is part of this element, which the capture leaves out.

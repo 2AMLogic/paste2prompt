@@ -73,8 +73,10 @@ Opening the page does send the title, labels, page address and caption text
 to github.com, in its URL; that is the embed's one exception to the repo's
 no-network rule (CLAUDE.md rule 1). The image stays on the clipboard until
 the user pastes it. The address leaves out the query string, which
-often carries tokens, but keeps the hash, where hash-routed apps keep their
-route. If the browser blocks the new tab, the bar shows a link to it instead.
+often carries tokens. It keeps the hash only when it is a route (`#/…`),
+where hash-routed apps keep their route, cut at its own `?` or `&`; any
+other hash, such as an OAuth redirect's `#access_token=…`, is left out
+too. If the browser blocks the new tab, the bar shows a link to it instead.
 
 ```html
 <paste2prompt-overlay issue-repo="your-org/your-app" issue-labels="bug"></paste2prompt-overlay>
@@ -100,8 +102,10 @@ either missing, neither shows and nothing can be called.
 ```
 
 The callback is called once per click on **Submit**, and never on open, edit
-or close, with `{ png: Blob, caption: string, document: object, page: string }`
-(`page` is the captured address without its query string). The embed makes no
+or close, with `{ png: Blob, caption: string, document: object, page: string }`.
+`page` is the captured address without its query string; its hash is kept
+only when it is a route (`#/…`), cut at its own `?` or `&`, and any other
+hash is left out, exactly as for Open issue. The embed makes no
 network call itself; make the notice say where your callback sends it. If the
 callback throws or rejects, the bar shows the error. `npm test` enforces this:
 `test/no-network.test.ts` fails on any network API in the embed's own sources

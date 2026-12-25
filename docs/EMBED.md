@@ -151,7 +151,7 @@ host app
 |---|---|---|
 | Copy PNG / Download / Copy caption | no | as the app does today |
 | **Open GitHub issue** (`issue-repo` attribute, `issueRepo` prop). **Built** (PR #89; `crates/embed/src/issue.rs`, `packages/element/src/overlay.ts`) | no, it only opens a URL | opens `github.com/<repo>/issues/new?title=…&body=<caption>` in a new tab and copies the PNG to the clipboard; the user pastes it into the issue. The body stays under GitHub's URL length limit (it's cut short with a note if needed). |
-| **`onSubmit` host callback** (`onSubmit` property / prop with a `submit-notice`). **Built** (`packages/element/src/overlay.ts`, `submit.ts`) | the host's choice | receives `{ png: Blob, caption: string, document: <core JSON>, page }` once, on an explicit click of **Submit**, which shows only when the host sets both `submit-notice` (shown before the button) and `onSubmit`. The embed itself sends nothing. |
+| **`onSubmit` host callback** (`onSubmit` property / prop with a `submit-notice`). **Built** (`packages/element/src/overlay.ts`, `submit.ts`) | the host's choice | receives `{ png: Blob, caption: string, document: <core JSON>, page }` once, on an explicit click of **Submit**, which shows only when the host sets both `submit-notice` (shown before the button) and `onSubmit`. `page` is the captured address without its query string; its hash is kept only when it is a route (`#/…`), cut at its own `?` or `&`, and any other hash is dropped, since an OAuth redirect can put a credential there (the same rule as the Open issue URL). The embed itself sends nothing. |
 
 The GitHub REST API has no endpoint for uploading issue attachments, so a
 one-click "file with image" flow needs somewhere to host the image. That
